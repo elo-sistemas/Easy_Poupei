@@ -1,0 +1,175 @@
+unit uSimpleChartFMX;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Math,
+  System.Generics.Collections,
+  FMX.Types, FMX.Controls, FMX.Graphics, FMX.Objects, FMX.StdCtrls;
+
+type
+  TSimpleChartType = (ctBar, ctPie);
+
+  TSimpleChartItem = record
+    Caption: string;
+    Value  : Double;
+    Color  : TAlphaColor;
+  end;
+
+  TSimpleChart = class(TComponent)
+  private
+    FParent     : TFmxObject;
+    FPaintBox   : TPaintBox;
+    FItems      : TList<TSimpleChartItem>;
+    FChartType  : TSimpleChartType;
+    FTitle      : string;
+    FTitleColor : TAlphaColor;
+    FTitleSize  : Single;
+    FLabelSize  : Single;
+    FPadding    : TRectF;
+    FShowPercent: Boolean;
+    FAnimate    : Boolean;
+    FAnimTimer  : TTimer;
+    FAnimT      : Single; // 0..1
+
+    FAnimStartTick: Int64;
+    FAnimDuration : Integer;
+
+    procedure SetParent(const Value: TFmxObject);
+    procedure PaintBoxPaint(Sender: TObject; Canvas: TCanvas);
+    procedure AnimTimerTick(Sender: TObject);
+
+    function TotalValue: Double;
+    function EaseOutCubic(t: Single): Single;
+    procedure DrawTitle(Canvas: TCanvas; const R: TRectF);
+    procedure DrawBars(Canvas: TCanvas; const R: TRectF);
+    procedure DrawPie(Canvas: TCanvas; const R: TRectF);
+    function FitText(Canvas: TCanvas; const S: string; MaxW: Single): string;
+  public
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+
+    // Dados
+    procedure Clear;
+    procedure AddItem(const ACaption: string; AValue: Double; AColor: TAlphaColor);
+
+    // Aparência / comportamento
+    property ChartType : TSimpleChartType read FChartType write FChartType;
+    property Title     : string           read FTitle     write FTitle;
+    property TitleColor: TAlphaColor      read FTitleColor write FTitleColor;
+    property TitleSize : Single           read FTitleSize  write FTitleSize;
+    property LabelSize : Single           read FLabelSize  write FLabelSize;
+    property Padding   : TRectF           read FPadding    write FPadding;
+    property ShowPercent: Boolean         read FShowPercent write FShowPercent;
+
+    // Hospedagem
+    property Parent    : TFmxObject       read FParent    write SetParent;
+
+    // Desenho
+    procedure Invalidate;
+
+    // Animação (crescimento das barras/fatia)
+    property Animate   : Boolean          read FAnimate write FAnimate;
+    procedure StartAnimation(DurationMs: Integer = 600);
+  end;
+
+implementation
+
+{ TSimpleChart }
+
+constructor TSimpleChart.Create(AOwner: TComponent);
+begin
+  inherited;
+  FItems       := TList<TSimpleChartItem>.Create;
+  FChartType   := ctBar;
+  FTitle       := '';
+  FTitleColor  := TAlphaColors.Darkblue;
+  FTitleSize   := 16;
+  FLabelSize   := 11;
+  FShowPercent := True;
+  FPadding     := TRectF.Create(12, 12, 12, 12);
+  FAnimate     := False;
+  FAnimT       := 1.0;
+
+  FPaintBox := TPaintBox.Create(Self);
+  FPaintBox.Stored := False;
+  FPaintBox.Align := TAlignLayout.Client;
+  FPaintBox.OnPaint := PaintBoxPaint;
+
+  FAnimTimer := TTimer.Create(Self);
+  FAnimTimer.Enabled := False;
+  FAnimTimer.OnTimer := AnimTimerTick;
+end;
+
+destructor TSimpleChart.Destroy;
+begin
+  FAnimTimer.Enabled := False;
+  FItems.Free;
+  inherited;
+end;
+
+procedure TSimpleChart.SetParent(const Value: TFmxObject);
+begin
+  if FParent = Value then
+    Exit;
+
+  FParent := Value;
+  if Assigned(FParent) then
+    FParent.AddObject(FPaintBox);
+end;
+
+procedure TSimpleChart.Invalidate;
+begin
+  FPaintBox.Repaint;
+end;
+
+procedure TSimpleChart.Clear;
+begin
+  FItems.Clear;
+  Invalidate;
+end;
+
+procedure TSimpleChart.AddItem(const ACaption: string; AValue: Double; AColor: TAlphaColor);
+var
+  It: TSimpleChartItem;
+begin
+  It.Caption := ACaption;
+  It.Value   := AValue;
+  It.Color   := AColor;
+  FItems.Add(It);
+  Invalidate;
+end;
+
+function TSimpleChart.TotalValue: Double;
+var
+  It: TSimpleChartItem;
+begin
+  Result := 0;
+  for It in FItems do
+    Result := Result + It.Value;
+end;
+
+function TSimpleChart.FitText(Canvas: TCanvas; const S: string; MaxW: Single): string;
+var
+  W: Single;
+  T: string;
+begin
+  T := S;
+  W := Canvas.TextWidth(T);
+  if W <= MaxW then
+    Exit(T);
+
+  while (Length(T) > 0) and (Canvas.TextWidth(T + '…') > MaxW) do
+    Delete(T, Length(T), 1);
+
+  if T <> '' then
+    T := T + '…';
+  Result := T;
+end;
+
+procedure TSimpleChart.DrawTitle(Canvas: TCanvas; const R: TRectF);
+var
+  L: TPointF;
+begin
+  if FTitle.Trim = ''
+

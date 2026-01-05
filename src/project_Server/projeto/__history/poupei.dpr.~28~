@@ -1,0 +1,35 @@
+program poupei;
+
+{$APPTYPE CONSOLE}
+
+{$R *.res}
+
+uses
+  FireDAC.Phys,
+  DataSet.Serialize.Config,
+  Horse,
+  Horse.Jhonson,
+  Horse.HandleException,
+  Horse.OctetStream,
+  Horse.JWT,
+
+  DAO.Connection in '..\..\..\comun\units\DAO.Connection.pas',
+  providers.connection in '..\src\providers\providers.connection.pas' {ProvidersConnection: TDataModule},
+  providers.cadastro in '..\src\providers\providers.cadastro.pas' {ProvidersCadastro: TDataModule},
+  eaasy.model.conexao in '..\src\model\conexao\eaasy.model.conexao.pas',
+  easy.model.conexao.interfaces in '..\src\model\conexao\easy.model.conexao.interfaces.pas',
+  easy.providers.usuario in '..\src\usuario\providers\easy.providers.usuario.pas' {easyProvidersUsuario: TDataModule},
+  easy.controller.usuario in '..\src\usuario\controller\easy.controller.usuario.pas';
+
+begin
+  THorse
+    .Use(Jhonson())
+    .Use(HandleException)
+    .Use(OctetStream)
+    .Use(HorseJWT('elo_os'));
+
+  TDataSetSerializeConfig.GetInstance.CaseNameDefinition      := cndLower;
+  TDataSetSerializeConfig.GetInstance.Import.DecimalSeparator := '.';
+
+  THorse.Listen(3001);
+end.

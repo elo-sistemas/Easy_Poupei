@@ -1,0 +1,103 @@
+object easyPoupeiLancamentoCategoria: TeasyPoupeiLancamentoCategoria
+  Left = 0
+  Top = 0
+  Caption = 'Form1'
+  ClientHeight = 650
+  ClientWidth = 367
+  Fill.Kind = Solid
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  DesignerMasterStyle = 0
+  object lvLancamentosCategoria: TListView
+    ItemAppearanceClassName = 'TDynamicAppearance'
+    ItemEditAppearanceClassName = 'TDynamicAppearance'
+    HeaderAppearanceClassName = 'TListHeaderObjects'
+    FooterAppearanceClassName = 'TListHeaderObjects'
+    ItemSpaces.Left = 0.000000000000000000
+    ItemSpaces.Right = 0.000000000000000000
+    Align = Client
+    Size.Width = 367.000000000000000000
+    Size.Height = 650.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    ItemAppearance.ItemHeight = 50
+    ItemAppearanceObjects.ItemObjects.ObjectsCollection = <
+      item
+        AppearanceObjectName = 'txtTipo'
+        AppearanceClassName = 'TTextObjectAppearance'
+        Appearance.Font.Size = 13.000000000000000000
+        Appearance.TextAlign = Leading
+        Appearance.TextColor = xFF6B6B6B
+        Appearance.Width = 250.000000000000000000
+        Appearance.Height = 22.000000000000000000
+        Appearance.PlaceOffset.X = 9.000000000000000000
+        Appearance.PlaceOffset.Y = 4.000000000000000000
+      end
+      item
+        AppearanceObjectName = 'txtCategoria'
+        AppearanceClassName = 'TTextObjectAppearance'
+        Appearance.Font.Size = 13.000000000000000000
+        Appearance.TextAlign = Leading
+        Appearance.TextColor = xFFBEBEBE
+        Appearance.Width = 250.000000000000000000
+        Appearance.Height = 22.000000000000000000
+        Appearance.PlaceOffset.X = 9.000000000000000000
+        Appearance.PlaceOffset.Y = 25.000000000000000000
+      end
+      item
+        AppearanceObjectName = 'txtValor'
+        AppearanceClassName = 'TTextObjectAppearance'
+        Appearance.Font.Size = 13.000000000000000000
+        Appearance.TextAlign = Trailing
+        Appearance.TextColor = xFF6B6B6B
+        Appearance.Width = 79.000000000000000000
+        Appearance.Height = 22.000000000000000000
+        Appearance.Align = Trailing
+        Appearance.PlaceOffset.X = -11.000000000000000000
+        Appearance.PlaceOffset.Y = 5.000000000000000000
+      end>
+    ItemAppearanceObjects.ItemEditObjects.ObjectsCollection = <
+      item
+        AppearanceObjectName = 'Text1'
+        AppearanceClassName = 'TTextObjectAppearance'
+      end>
+    CanSwipeDelete = False
+    ShowSelection = False
+    object recQuinzenal: TRectangle
+      Anchors = [akLeft, akTop, akRight]
+      Position.X = 232.000000000000000000
+      Position.Y = 5.000000000000000000
+      Size.Width = 104.000000000000000000
+      Size.Height = 99.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Kind = None
+      Stroke.Thickness = 0.000000000000000000
+      Visible = False
+      XRadius = 5.000000000000000000
+      YRadius = 5.000000000000000000
+      object rdb15: TRadioButton
+        Align = Scale
+        StyledSettings = [Family, Style, FontColor]
+        Position.X = 8.878047943115234000
+        Position.Y = 20.000000000000000000
+        Size.Width = 90.048751831054690000
+        Size.Height = 19.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 4
+        Text = '1'#186' Quinzena'
+      end
+      object rdb30: TRadioButton
+        Align = Scale
+        StyledSettings = [Family, Style, FontColor]
+        Position.X = 8.878047943115234000
+        Position.Y = 56.000000000000000000
+        Size.Width = 90.048751831054690000
+        Size.Height = 19.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 3
+        Text = '2'#186' Quinzena'
+      end
+    end
+  end
+end

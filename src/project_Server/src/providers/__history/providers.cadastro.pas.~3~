@@ -1,0 +1,42 @@
+unit providers.cadastro;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, Providers.Connection, FireDAC.Stan.Intf,
+  FireDAC.Stan.Option, FireDAC.Stan.Error, FireDAC.UI.Intf, FireDAC.Phys.Intf,
+  FireDAC.Stan.Def, FireDAC.Stan.Pool, FireDAC.Stan.Async, FireDAC.Phys,
+  FireDAC.Phys.MSSQL, FireDAC.Phys.MSSQLDef, FireDAC.ConsoleUI.Wait, Data.DB,
+  FireDAC.Comp.Client, FireDAC.Stan.Param, FireDAC.DatS, FireDAC.DApt.Intf,
+  FireDAC.DApt, FireDAC.Comp.DataSet, System.JSON, System.Generics.Collections,
+  FireDAC.VCLUI.Wait, FireDAC.FMXUI.Wait;
+
+type
+  TProvidersCadastro = class(TProvidersConnection)
+    qryPesquisa: TFDQuery;
+    qryRecordCount: TFDQuery;
+    qryCadastro: TFDQuery;
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+    constructor Create; reintroduce;
+    function Append(const AJson: TJSONObject): boolean; virtual;
+    function Update(const AJson: TJSONObject): boolean; virtual;
+    function Delete: boolean; virtual;
+    function ListAll(const AParams: TDictionary<string, string>): TFDQuery; virtual;
+    function GetById(const AId: string): TFDQuery; virtual;
+    function GetRecordCount: Int64; virtual;
+
+  end;
+
+var
+  ProvidersCadastro: TProvidersCadastro;
+
+implementation
+
+{%CLASSGROUP 'FMX.Controls.TControl'}
+
+{$R *.dfm}
+
+end.

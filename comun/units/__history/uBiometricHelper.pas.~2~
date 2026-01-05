@@ -1,0 +1,74 @@
+unit uBiometricHelper;
+
+interface
+
+uses
+  System.SysUtils, FMX.Types, FMX.StdCtrls, FMX.Forms, FMX.Dialogs,
+  FMX.Authenticator.Biometric;
+
+type
+  TBiometricHelper = class
+  private
+    FAuth: TBiometricAuth;
+    FOnSuccess: TNotifyEvent;
+    FOnFailure: TNotifyEvent;
+    procedure AuthSuccess(Sender: TObject);
+    procedure AuthFailure(Sender: TObject);
+  public
+    constructor Create(aOwner: TComponent);
+    destructor Destroy; override;
+    /// Verifica se a autenticação biométrica está disponível
+    function IsAvailable: Boolean;
+    /// Inicia o processo de autenticação
+    procedure Authenticate(const PromptTitle, PromptDesc: string);
+    /// Eventos externos para resposta
+    property OnSuccess: TNotifyEvent read FOnSuccess write FOnSuccess;
+    property OnFailure: TNotifyEvent read FOnFailure write FOnFailure;
+  end;
+
+
+implementation
+
+constructor TBiometricHelper.Create(aOwner: TComponent);
+begin
+  inherited Create;
+  FAuth := TBiometricAuth.Create(aOwner);
+  FAuth.OnAuthenticateSuccess := AuthSuccess;
+  FAuth.OnAuthenticateFail := AuthFailure;
+end;
+
+destructor TBiometricHelper.Destroy;
+begin
+  FAuth.Free;
+  inherited;
+end;
+
+function TBiometricHelper.IsAvailable: Boolean;
+begin
+  Result := FAuth.IsAvailable;
+end;
+
+
+procedure TBiometricHelper.Authenticate(const PromptTitle, PromptDesc: string);
+begin
+  if not IsAvailable then
+    raise Exception.Create('Autenticação biométrica não disponível neste dispositivo.');
+
+  FAuth.PromptTitle := PromptTitle;
+  FAuth.PromptDescription := PromptDesc;
+  FAuth.Authenticate;
+end;
+
+procedure TBiometricHelper.AuthSuccess(Sender: TObject);
+begin
+  if Assigned(FOnSuccess) then
+    FOnSuccess(Self);
+end;
+
+procedure TBiometricHelper.AuthFailure(Sender: TObject);
+begin
+  if Assigned(FOnFailure) then
+    FOnFailure(Self);
+end;
+
+end.

@@ -1,0 +1,22 @@
+unit Services.Bse;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, RestRequest4D;
+
+type
+  TServiceBase = class(TDataModule)
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+implementation
+
+{%CLASSGROUP 'FMX.Controls.TControl'}
+
+{$R *.dfm}
+
+end.

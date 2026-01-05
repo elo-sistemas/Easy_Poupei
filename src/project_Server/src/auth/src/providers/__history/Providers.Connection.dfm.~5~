@@ -1,0 +1,21 @@
+object ProvidersConnection: TProvidersConnection
+  OnCreate = DataModuleCreate
+  Height = 150
+  Width = 265
+  object FDConnection: TFDConnection
+    Params.Strings = (
+      'Database=FINANCIAL'
+      'User_Name=postgres'
+      'Password=P@ssword'
+      'Server=141.11.128.7'
+      'DriverID=PG')
+    LoginPrompt = False
+    Left = 64
+    Top = 40
+  end
+  object FDPhysPgDriverLink1: TFDPhysPgDriverLink
+    VendorLib = 'C:\elo_Easy\MCO_Poupei\bin\lib\libpq.dll'
+    Left = 168
+    Top = 40
+  end
+end

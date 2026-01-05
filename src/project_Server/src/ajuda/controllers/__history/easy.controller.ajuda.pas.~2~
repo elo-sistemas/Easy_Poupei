@@ -1,0 +1,44 @@
+unit easy.controller.ajuda;
+
+interface
+
+uses
+   System.Classes,
+   System.SysUtils,
+   Horse,
+   easy.providers.ajuda;
+
+type
+   TAppRouter = class
+
+   public
+      { public declarations }
+      class procedure Load();
+   end;
+
+implementation
+
+class procedure TAppRouter.Load;
+begin
+   {$region 'download'}
+   THorse.Get('/download',
+   procedure (aReq: THorseRequest; aRes: THorseResponse)
+      var
+         LStream: TMemoryStream;
+         LResult: String;
+   begin
+      LStream := TMemoryStream.Create;
+      LResult := TAppService.New
+                            .Download(aReq.Headers.Field('x-filename').AsString,
+                                      LStream);
+
+      aRes.AddHeader('x-result', LResult);
+      aRes.ContentType('application/octet-stream')
+          .Send<TStream>(LStream);
+   end);
+   {$endregion}
+
+end;
+
+
+end.

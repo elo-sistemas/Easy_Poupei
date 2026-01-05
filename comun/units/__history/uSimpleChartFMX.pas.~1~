@@ -1,0 +1,411 @@
+unit uSimpleChartFMX;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Math,
+  System.Generics.Collections,
+  FMX.Types, FMX.Controls, FMX.Graphics, FMX.Objects, FMX.StdCtrls;
+
+type
+  TSimpleChartType = (ctBar, ctPie);
+
+  TSimpleChartItem = record
+    Caption: string;
+    Value  : Double;
+    Color  : TAlphaColor;
+  end;
+
+  TSimpleChart = class(TComponent)
+  private
+    FParent     : TFmxObject;
+    FPaintBox   : TPaintBox;
+    FItems      : TList<TSimpleChartItem>;
+    FChartType  : TSimpleChartType;
+    FTitle      : string;
+    FTitleColor : TAlphaColor;
+    FTitleSize  : Single;
+    FLabelSize  : Single;
+    FPadding    : TRectF;
+    FShowPercent: Boolean;
+    FAnimate    : Boolean;
+    FAnimTimer  : TTimer;
+    FAnimT      : Single; // 0..1
+    procedure SetParent(const Value: TFmxObject);
+    procedure PaintBoxPaint(Sender: TObject; Canvas: TCanvas);
+    procedure DoAnimate(Sender: TObject);
+    function TotalValue: Double;
+    function EaseOutCubic(t: Single): Single;
+    procedure DrawTitle(Canvas: TCanvas; const R: TRectF);
+    procedure DrawBars(Canvas: TCanvas; const R: TRectF);
+    procedure DrawPie(Canvas: TCanvas; const R: TRectF);
+    function FitText(Canvas: TCanvas; const S: string; MaxW: Single): string;
+  public
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+
+    // Dados
+    procedure Clear;
+    procedure AddItem(const ACaption: string; AValue: Double; AColor: TAlphaColor);
+    procedure SetItems(const AItems: array of TSimpleChartItem);
+
+    // Aparência / comportamento
+    property ChartType : TSimpleChartType read FChartType write FChartType;
+    property Title     : string           read FTitle     write FTitle;
+    property TitleColor: TAlphaColor      read FTitleColor write FTitleColor;
+    property TitleSize : Single           read FTitleSize  write FTitleSize;
+    property LabelSize : Single           read FLabelSize  write FLabelSize;
+    property Padding   : TRectF           read FPadding    write FPadding;
+    property ShowPercent: Boolean         read FShowPercent write FShowPercent;
+
+    // Hospedagem
+    property Parent    : TFmxObject       read FParent    write SetParent;
+
+    // Desenho
+    procedure Invalidate;
+
+    // Animação (crescimento das barras/fatia)
+    property Animate   : Boolean          read FAnimate write FAnimate;
+    procedure StartAnimation(DurationMs: Integer = 600);
+  end;
+
+implementation
+
+{ TSimpleChart }
+
+constructor TSimpleChart.Create(AOwner: TComponent);
+begin
+  inherited;
+  FItems       := TList<TSimpleChartItem>.Create;
+  FChartType   := ctBar;
+  FTitle       := '';
+  FTitleColor  := TAlphaColors.Darkblue;
+  FTitleSize   := 16;
+  FLabelSize   := 11;
+  FShowPercent := True;
+  FPadding     := TRectF.Create(12, 12, 12, 12);
+  FAnimate     := False;
+  FAnimT       := 1.0;
+
+  FPaintBox := TPaintBox.Create(Self);
+  FPaintBox.Stored := False;
+  FPaintBox.Align := TAlignLayout.Client;
+  FPaintBox.OnPaint := PaintBoxPaint;
+
+  FAnimTimer := TTimer.Create(Self);
+  FAnimTimer.Interval := 16; // ~60 FPS
+  FAnimTimer.Enabled := False;
+  FAnimTimer.OnTimer := DoAnimate;
+end;
+
+destructor TSimpleChart.Destroy;
+begin
+  FAnimTimer.Enabled := False;
+  FItems.Free;
+  inherited;
+end;
+
+procedure TSimpleChart.SetParent(const Value: TFmxObject);
+begin
+  if FParent = Value then
+    Exit;
+
+  FParent := Value;
+  if Assigned(FParent) then
+    FParent.AddObject(FPaintBox);
+end;
+
+procedure TSimpleChart.Invalidate;
+begin
+  FPaintBox.Repaint;
+end;
+
+procedure TSimpleChart.Clear;
+begin
+  FItems.Clear;
+  Invalidate;
+end;
+
+procedure TSimpleChart.AddItem(const ACaption: string; AValue: Double; AColor: TAlphaColor);
+var
+  It: TSimpleChartItem;
+begin
+  It.Caption := ACaption;
+  It.Value   := AValue;
+  It.Color   := AColor;
+  FItems.Add(It);
+  Invalidate;
+end;
+
+procedure TSimpleChart.SetItems(const AItems: array of TSimpleChartItem);
+var
+  i: Integer;
+begin
+  FItems.Clear;
+  for i := Low(AItems) to High(AItems) do
+    FItems.Add(AItems[i]);
+  Invalidate;
+end;
+
+function TSimpleChart.TotalValue: Double;
+var
+  It: TSimpleChartItem;
+begin
+  Result := 0;
+  for It in FItems do
+    Result := Result + It.Value;
+end;
+
+function TSimpleChart.FitText(Canvas: TCanvas; const S: string; MaxW: Single): string;
+var
+  W: Single;
+  T: string;
+begin
+  T := S;
+  W := Canvas.TextWidth(T);
+  if W <= MaxW then
+    Exit(T);
+
+  while (Length(T) > 0) and (Canvas.TextWidth(T + '…') > MaxW) do
+    Delete(T, Length(T), 1);
+
+  if T <> '' then
+    T := T + '…';
+  Result := T;
+end;
+
+procedure TSimpleChart.DrawTitle(Canvas: TCanvas; const R: TRectF);
+var
+  L: TPointF;
+begin
+  if FTitle.Trim = '' then
+    Exit;
+
+  Canvas.Font.Size := FTitleSize;
+  Canvas.Fill.Color := FTitleColor;
+  L := PointF(R.Left + FPadding.Left, R.Top + FPadding.Top);
+  Canvas.FillText(RectF(L.X, L.Y, R.Right - FPadding.Right, L.Y + FTitleSize*1.6),
+    FTitle, False, 1, [], TTextAlign.Leading, TTextAlign.Center);
+end;
+
+procedure TSimpleChart.PaintBoxPaint(Sender: TObject; Canvas: TCanvas);
+var
+  R: TRectF;
+  TopOffset: Single;
+begin
+  R := FPaintBox.LocalRect;
+
+  // fundo
+  Canvas.Clear(TAlphaColors.White);
+
+  // título
+  TopOffset := 0;
+  if FTitle.Trim <> '' then
+  begin
+    DrawTitle(Canvas, R);
+    TopOffset := FPadding.Top + FTitleSize * 1.8;
+  end;
+
+  // área útil do gráfico
+  R := RectF(R.Left + FPadding.Left,
+             R.Top + TopOffset,
+             R.Right - FPadding.Right,
+             R.Bottom - FPadding.Bottom);
+
+  case FChartType of
+    ctBar: DrawBars(Canvas, R);
+    ctPie: DrawPie(Canvas, R);
+  end;
+end;
+
+function TSimpleChart.EaseOutCubic(t: Single): Single;
+begin
+  // 0..1 -> easeOut
+  t := EnsureRange(t, 0, 1);
+  Result := 1 - Power(1 - t, 3);
+end;
+
+procedure TSimpleChart.DoAnimate(Sender: TObject);
+const
+  StepT = 0.06; // ~10 passos em ~160 ms; mas controlamos pelo StartAnimation
+begin
+  // Se estiver animando via timer de duração fixa, FAnimT é atualizado ali.
+  // Este handler mantém repaints regulares.
+  Invalidate;
+end;
+
+procedure TSimpleChart.StartAnimation(DurationMs: Integer);
+var
+  StartTick: Int64;
+begin
+  if not FAnimate then Exit;
+
+  // animação de 0 -> 1 usando TTimer
+  FAnimT := 0;
+  StartTick := TThread.GetTickCount64;
+  FAnimTimer.OnTimer :=
+    procedure(Sender: TObject)
+    var
+      Elapsed: Integer;
+      t: Single;
+    begin
+      Elapsed := Integer(TThread.GetTickCount64 - StartTick);
+      if DurationMs <= 0 then
+        t := 1
+      else
+        t := EnsureRange(Elapsed / DurationMs, 0, 1);
+      FAnimT := t;
+      if t >= 1 then
+        FAnimTimer.Enabled := False;
+      Invalidate;
+    end;
+  FAnimTimer.Interval := 16;
+  FAnimTimer.Enabled := True;
+end;
+
+procedure TSimpleChart.DrawBars(Canvas: TCanvas; const R: TRectF);
+var
+  Count       : Integer;
+  i           : Integer;
+  MaxVal      : Double;
+  ScaleX      : Single;
+  BarH        : Single;
+  Gap         : Single;
+  Y           : Single;
+  It          : TSimpleChartItem;
+  LabelStr    : string;
+  ValStr      : string;
+  Perc        : Double;
+  tAnim       : Single;
+  W           : Single;
+  Total       : Double;
+  LabelSpace  : Single;
+begin
+  Count := FItems.Count;
+  if Count = 0 then Exit;
+
+  // métrica
+  MaxVal := 0;
+  for i := 0 to Count - 1 do
+    MaxVal := Max(MaxVal, FItems[i].Value);
+
+  if MaxVal <= 0 then Exit;
+
+  Gap  := 6;
+  BarH := (R.Height - Gap*(Count+1)) / Count;
+  if BarH < 4 then Exit;
+
+  // reservar espaço à direita para rótulos de valor
+  LabelSpace := Min(140, R.Width * 0.35);
+  ScaleX := (R.Width - LabelSpace - 10) / MaxVal;
+  Y := R.Top + Gap;
+
+  Canvas.Stroke.Kind := TBrushKind.Solid;
+  Canvas.Stroke.Thickness := 1;
+
+  // título das colunas (opcional: eixo)
+  Canvas.Stroke.Color := $FFE0E0E0;
+  for i := 0 to 4 do
+  begin
+    W := R.Left + (R.Width - LabelSpace) * (i/4);
+    Canvas.DrawLine(PointF(W, R.Top), PointF(W, R.Bottom), 1);
+  end;
+
+  Total := TotalValue;
+  tAnim := IfThen(FAnimate, EaseOutCubic(FAnimT), 1.0);
+
+  for i := 0 to Count - 1 do
+  begin
+    It := FItems[i];
+
+    // barra
+    W := (It.Value * ScaleX) * tAnim;
+    Canvas.Fill.Color := It.Color;
+    Canvas.FillRect(RectF(R.Left, Y, R.Left + W, Y + BarH), 4, 4, AllCorners, 1);
+
+    // rótulo à direita
+    Canvas.Font.Size := FLabelSize;
+    Canvas.Fill.Color := TAlphaColors.Black;
+
+    Perc := 0;
+    if (Total > 0) and FShowPercent then
+      Perc := (It.Value / Total) * 100;
+
+    ValStr := FormatFloat('#,##0.00', It.Value);
+    if FShowPercent then
+      LabelStr := Format('%s  -  R$ %s  (%.1f%%)', [It.Caption, ValStr, Perc])
+    else
+      LabelStr := Format('%s  -  R$ %s', [It.Caption, ValStr]);
+
+    LabelStr := FitText(Canvas, LabelStr, LabelSpace);
+
+    Canvas.FillText(
+      RectF(R.Right - LabelSpace, Y, R.Right, Y + BarH),
+      LabelStr, False, 1, [],
+      TTextAlign.Leading, TTextAlign.Center
+    );
+
+    Y := Y + BarH + Gap;
+  end;
+end;
+
+procedure TSimpleChart.DrawPie(Canvas: TCanvas; const R: TRectF);
+var
+  cx, cy, radius: Single;
+  total, angStart, angEnd, angSpan: Single;
+  i: Integer;
+  It: TSimpleChartItem;
+  Perc: Double;
+  midAng, rx, ry: Single;
+  lbl: string;
+  tAnim: Single;
+  bounds: TRectF;
+begin
+  total := TotalValue;
+  if (total <= 0) or (FItems.Count = 0) then Exit;
+
+  // define área: círculo dentro de R
+  radius := Min(R.Width, R.Height) * 0.38;
+  cx := R.Left + R.Width * 0.45;
+  cy := R.Top + R.Height * 0.55;
+
+  tAnim := IfThen(FAnimate, EaseOutCubic(FAnimT), 1.0);
+
+  angStart := -90; // começa no topo
+  for i := 0 to FItems.Count - 1 do
+  begin
+    It := FItems[i];
+    Perc := It.Value / total;
+    angSpan := 360 * Perc * tAnim;
+    angEnd := angStart + angSpan;
+
+    // fatia
+    Canvas.Fill.Color := It.Color;
+    Canvas.FillPie(RectF(cx - radius, cy - radius, cx + radius, cy + radius),
+                   angStart, angEnd, 1);
+
+    // rótulo
+    if (Perc > 0.01) then
+    begin
+      Canvas.Font.Size := FLabelSize;
+      Canvas.Fill.Color := TAlphaColors.Black;
+
+      if FShowPercent then
+        lbl := Format('%s (%.1f%%)', [It.Caption, Perc*100])
+      else
+        lbl := It.Caption;
+
+      midAng := DegToRad((angStart + angEnd) * 0.5);
+      rx := cx + Cos(midAng) * radius * 0.72;
+      ry := cy + Sin(midAng) * radius * 0.72;
+
+      bounds := RectF(rx - 80, ry - 12, rx + 80, ry + 12);
+      Canvas.FillText(bounds, lbl, False, 1, [], TTextAlign.Center, TTextAlign.Center);
+    end;
+
+    angStart := angEnd;
+  end;
+end;
+
+end.
+

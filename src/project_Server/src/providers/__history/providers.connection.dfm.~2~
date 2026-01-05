@@ -1,0 +1,12 @@
+object ProvidersConnection: TProvidersConnection
+  OnCreate = DataModuleCreate
+  Height = 145
+  Width = 275
+  object FDConnection: TFDConnection
+    Params.Strings = (
+      'DriverID=MSSQL')
+    LoginPrompt = False
+    Left = 64
+    Top = 40
+  end
+end

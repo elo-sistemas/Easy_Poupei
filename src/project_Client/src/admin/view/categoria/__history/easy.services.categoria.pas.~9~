@@ -1,0 +1,110 @@
+unit easy.services.categoria;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, Services.Base.Cadastro, FireDAC.Stan.Intf,
+  FireDAC.Stan.Option, FireDAC.Stan.Param, FireDAC.Stan.Error, FireDAC.DatS,
+  FireDAC.Phys.Intf, FireDAC.DApt.Intf, Data.DB, FireDAC.Comp.DataSet,
+  FireDAC.Comp.Client, DataSet.Serialize.Adapter.RESTRequest4D;
+
+type
+  TeasyServicesCategoria = class(TSevicesBaseCadastro)
+    mtCadastroid: TLargeintField;
+    mtCadastroid_usuario: TLargeintField;
+    mtCadastrodescricao: TWideStringField;
+    mtPesquisaid: TLargeintField;
+    mtPesquisaid_usuario: TLargeintField;
+    mtPesquisadescricao: TWideStringField;
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+    procedure ListarRegistro; virtual;
+    procedure prc_Gravar(AControle: Integer); virtual;
+
+  end;
+
+var
+  easyServicesCategoria: TeasyServicesCategoria;
+
+implementation
+
+uses
+   RESTRequest4D,
+   DataSet.Serialize,
+   System.JSON,
+   DAO.Connection,
+   Providers.Session;
+
+{%CLASSGROUP 'FMX.Controls.TControl'}
+
+{$R *.dfm}
+
+{ TeasyServicesCategoria }
+
+procedure TeasyServicesCategoria.ListarRegistro;
+var
+  LResponse: IResponse;
+
+begin
+   {$region 'ListarRegistro'}
+   mtPesquisa.DisableControls;
+   try
+      LResponse := Request
+        .ResourceSuffix(EmptyStr)
+        .BaseURL(TConnection.fnc_BaseUrl)
+        .Resource('categorias/get')
+        .Get;
+
+      if (LResponse.StatusCode <> 200) then
+         raise Exception.Create(LResponse.Content);
+
+      if (mtPesquisa.Active) then
+         mtPesquisa.EmptyDataSet;
+
+      mtPesquisa.LoadFromJSON(LResponse.JSONValue.GetValue<TJSONArray>('data'), False);
+
+      Request
+        .ClearParams
+        .AddParam('0', EmptyStr);
+
+   finally
+    mtPesquisa.EnableControls;
+
+   end;
+  {$endregion'}
+
+end;
+
+procedure TeasyServicesCategoria.prc_Gravar(AControle: Integer);
+
+var
+   LResponse: IResponse;
+begin
+   {$region  'prc_Gravar'}
+   Request
+     .Token('bearer ' + TSession.GetInstance.Token.Access)
+     .ClearBody
+     .BaseURL(TConnection.fnc_BaseUrl)
+     .Resource('categorias/post')
+     .AddBody(mtCadastro.ToJSONObject)
+     .Accept('application/json')
+     .Adapters(TDataSetSerializeAdapter.New(mtCadastro));
+
+   if (AControle = 1) then
+     LResponse := Request.ResourceSuffix(mtCadastro.FieldByName('id').AsString)
+     .Put
+
+   else
+     LResponse := Request.ResourceSuffix(EmptyStr)
+     .Post;
+
+   if not (LResponse.StatusCode in [201, 204]) then
+      raise Exception.Create(LResponse.Content);
+   {$endregion'}
+
+
+end;
+
+end.

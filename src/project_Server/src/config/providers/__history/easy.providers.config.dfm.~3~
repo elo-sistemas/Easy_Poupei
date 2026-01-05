@@ -1,0 +1,13 @@
+inherited easyProvidersConfig: TeasyProvidersConfig
+  inherited FDConnection: TFDConnection
+    Params.Strings = (
+      'Server=141.11.128.7'
+      'Database=poupei'
+      'User_Name=postgres'
+      'Password=P@ssword'
+      'DriverID=PG')
+  end
+  inherited FDPhysPgDriverLink1: TFDPhysPgDriverLink
+    VendorLib = 'C:\elo_Easy\poupei\bin\lib\libpq.dll'
+  end
+end

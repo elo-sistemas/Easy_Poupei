@@ -1,0 +1,45 @@
+unit eaasy.model.conexao.query;
+
+interface
+
+uses
+   easy.model.conexao.interfaces, FireDAC.Stan.Intf, FireDAC.Stan.Option,
+   FireDAC.Stan.Error, FireDAC.UI.Intf, FireDAC.Phys.Intf, FireDAC.Stan.Def,
+   FireDAC.Stan.Pool, FireDAC.Stan.Async, FireDAC.Phys, FireDAC.VCLUI.Wait,
+   Data.DB, FireDAC.Comp.Client, System.SysUtils;
+
+type
+   TModelQuery = class(TInterfacedObject, iQuery)
+      private
+         FParent: iConexao;
+         FQuery: TFDQuery;
+
+      public
+         constructor create(Parent: iConexao);
+         destructor Destroy; override;
+         Class function New(FParent: iConexao): iQuery;
+      end;
+
+implementation
+
+{ TModelQuery }
+
+constructor TModelQuery.create(Parent: iConexao);
+begin
+   FParent := Parent;
+   FQuery  := TFDQuery.Create(nil);
+end;
+
+destructor TModelQuery.Destroy;
+begin
+   FreeAndNil(FQuery);
+  inherited;
+end;
+
+class function TModelQuery.New(FParent: iConexao): iQuery;
+begin
+   Result := Self.create(FParent);
+
+end;
+
+end.

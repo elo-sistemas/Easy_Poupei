@@ -1,0 +1,21 @@
+object ProvidersConnection: TProvidersConnection
+  OnCreate = DataModuleCreate
+  Height = 150
+  Width = 265
+  object FDConnection: TFDConnection
+    Params.Strings = (
+      'Database=os'
+      'User_Name=sa'
+      'Password=@Elo852069'
+      'Server=45.35.190.81'
+      'DriverID=MSSQL')
+    LoginPrompt = False
+    Left = 64
+    Top = 40
+  end
+  object FDPhysPgDriverLink1: TFDPhysPgDriverLink
+    VendorLib = 'C:\elo_Easy\MCO_Poupei\bin\lib\libpq.dll'
+    Left = 168
+    Top = 40
+  end
+end

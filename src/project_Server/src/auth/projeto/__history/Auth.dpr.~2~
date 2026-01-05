@@ -1,0 +1,20 @@
+program Auth;
+
+{$APPTYPE CONSOLE}
+
+{$R *.res}
+
+uses
+  System.SysUtils,
+  Providers.Connection in '..\src\providers\Providers.Connection.pas' {ProvidersConnection: TDataModule},
+  Services.Auth in '..\src\services\Services.Auth.pas' {ServiceAuth: TDataModule},
+  Controllers.Auth in '..\src\controllers\Controllers.Auth.pas';
+
+begin
+  try
+    { TODO -oUser -cConsole Main : Insert code here }
+  except
+    on E: Exception do
+      Writeln(E.ClassName, ': ', E.Message);
+  end;
+end.

@@ -1,0 +1,25 @@
+unit Services.Base.Cadastro;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, Services.Base;
+
+type
+  TSevicesBaseCadastro = class(TServiceBase)
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  SevicesBaseCadastro: TSevicesBaseCadastro;
+
+implementation
+
+{%CLASSGROUP 'FMX.Controls.TControl'}
+
+{$R *.dfm}
+
+end.

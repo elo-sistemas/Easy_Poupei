@@ -1,0 +1,60 @@
+unit Providers.Aguarde;
+
+interface
+
+uses System.SysUtils, System.Classes, Providers.Aguarde.Frame, FMX.Forms,
+  FMX.Types, Services.Login;
+
+type
+  TAguarde = class
+  private
+
+  public
+    FService: TServiceLogin;
+    class procedure Aguardar(const AProc: TProc);
+    class procedure ThreadEnd(Sender: TObject);
+
+  end;
+
+implementation
+
+uses
+  Vcl.Dialogs;
+
+class procedure TAguarde.Aguardar(const AProc: TProc);
+var
+  LFrame: TFrameAguarde;
+
+  t: TThread;
+begin
+  LFrame := TFrameAguarde.Create(Screen.ActiveForm);
+  LFrame.Align := TAlignLayout.Contents;
+  LFrame.Parent := Screen.ActiveForm;
+  Screen.ActiveForm.AddObject(LFrame);
+  LFrame.BringToFront;
+  t := TThread.CreateAnonymousThread(
+    procedure
+    begin
+      try
+        AProc;
+      finally
+        TThread.Synchronize(TThread.Current,
+          procedure
+          begin
+            LFrame.Owner.RemoveComponent(LFrame);
+            LFrame.DisposeOf;
+          end);
+      end;
+    end);
+    t.OnTerminate := ThreadEnd;
+    t.Start;
+end;
+
+class procedure TAguarde.ThreadEnd(Sender: TObject);
+begin
+  if (Assigned(TThread(Sender).FatalException) ) then
+   ShowMessage('ol');
+
+end;
+
+end.

@@ -1,0 +1,34 @@
+unit easy.services.categoria;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, Services.Base.Cadastro, FireDAC.Stan.Intf,
+  FireDAC.Stan.Option, FireDAC.Stan.Param, FireDAC.Stan.Error, FireDAC.DatS,
+  FireDAC.Phys.Intf, FireDAC.DApt.Intf, Data.DB, FireDAC.Comp.DataSet,
+  FireDAC.Comp.Client;
+
+type
+  TeasyServicesCategoria = class(TSevicesBaseCadastro)
+    mtCadastroid: TLargeintField;
+    mtCadastroid_usuario: TLargeintField;
+    mtCadastrodescricao: TWideStringField;
+    mtPesquisaid: TLargeintField;
+    mtPesquisaid_usuario: TLargeintField;
+    mtPesquisadescricao: TWideStringField;
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  easyServicesCategoria: TeasyServicesCategoria;
+
+implementation
+
+{%CLASSGROUP 'FMX.Controls.TControl'}
+
+{$R *.dfm}
+
+end.

@@ -1,0 +1,22 @@
+unit easy.controllers.help;
+
+interface
+
+uses
+   System.Classes,
+   System.SysUtils,
+   Horse,
+   easy.help;
+
+type
+   TAppRouter = class
+
+   public
+      { public declarations }
+      class procedure Load();
+   end;
+
+
+implementation
+
+end.

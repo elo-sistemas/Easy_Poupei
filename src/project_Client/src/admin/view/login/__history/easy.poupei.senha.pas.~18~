@@ -1,0 +1,144 @@
+unit easy.poupei.senha;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs, FMX.Edit,
+  FMX.Objects, FMX.Controls.Presentation, FMX.StdCtrls, FMX.Layouts,
+  easy.services.cadastro;
+
+type
+  TeasyPoupeiSenha = class(TForm)
+    lytTop: TLayout;
+    lblTitulo: TLabel;
+    imgFechar: TImage;
+    imgSalvar: TImage;
+    lytSenha: TLayout;
+    edtSenha1: TEdit;
+    edtSenha2: TEdit;
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
+    procedure imgFecharClick(Sender: TObject);
+    procedure imgSalvarClick(Sender: TObject);
+  private
+    FidUsuario: integer;
+    FServiceUsuario: TeasyServicesCadastro;
+    FServiceUsuarioAux: TeasyServicesCadastro;
+
+    Femail: string;
+
+    procedure prc_GravarAlterar;
+    procedure prc_TerminateSenha(Sender: TObject);
+
+    { Private declarations }
+
+  public
+    { Public declarations }
+    property idUsuario: integer read FidUsuario write FidUsuario;
+    property email: string read Femail write Femail;
+  end;
+
+var
+  easyPoupeiSenha: TeasyPoupeiSenha;
+
+implementation
+
+uses
+  uFunctions, ToastMessage, uLoading;
+
+{$R *.fmx}
+
+procedure TeasyPoupeiSenha.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+   Action := TCloseAction.caFree;
+   easyPoupeiSenha := nil;
+
+end;
+
+procedure TeasyPoupeiSenha.imgFecharClick(Sender: TObject);
+begin
+   Close;
+end;
+
+procedure TeasyPoupeiSenha.imgSalvarClick(Sender: TObject);
+begin
+   {$region  'dados'}
+   if (Not(TFunctions.VerficarGravacaoAux(edtSenha1.Text)) ) then
+   begin
+      TToastMessage.show('O campo Nova Senha é de preenchimento obrigatório. Verifique!', 4, 40, TToastPosition.tpTop, 1);
+      edtSenha1.SetFocus;
+      Exit;
+   end;
+
+   if (Not(TFunctions.VerficarGravacaoAux(edtSenha2.Text)) ) then
+   begin
+      TToastMessage.show('O campo Confirmar nova senha é de preenchimento obrigatório. Verifique!', 4, 40, TToastPosition.tpTop, 1);
+      edtSenha2.SetFocus;
+      Exit;
+   end;
+
+   if edtSenha1.Text <> edtSenha2.Text then
+   begin
+      TToastMessage.show('As senhas não conferem. Verifique!', 4, 40, TToastPosition.tpTop, 1);
+      exit;
+   end;
+
+   TLoading.Show(easyPoupeiSenha);
+
+   TLoading.ExecuteThread(procedure
+   begin
+      prc_GravarAlterar;
+
+   end, prc_TerminateSenha);
+  {$endregion}
+
+end;
+
+procedure TeasyPoupeiSenha.prc_GravarAlterar;
+
+begin
+   {$region  'prc_GravarAlterar'}
+   FServiceUsuario := TeasyServicesCadastro.Create(Self);
+   try
+      FServiceUsuario.mtCadastro.Open;
+      FServiceUsuario.mtCadastro.Edit;
+
+      FServiceUsuarioAux.mtPesquisa.Open;
+      FServiceUsuarioAux.mtPesquisa.Edit;
+
+      FServiceUsuarioAux.Request
+         .AddParam('id', idUsuario.ToString);
+      FServiceUsuarioAux.ListarRegistro;
+
+      FServiceUsuario.mtPesquisa.FieldByName('nome').AsString            := FServiceUsuarioAux.mtPesquisa.FieldByName('nome').AsString;
+      FServiceUsuario.mtPesquisa.FieldByName('login').AsString           := FServiceUsuarioAux.mtPesquisa.FieldByName('login').AsString;
+      FServiceUsuario.mtPesquisa.FieldByName('senha').AsString           := Trim(edtSenha1.Text);
+      FServiceUsuario.mtPesquisa.FieldByName('confirmar_senha').AsString := Trim(edtSenha2.Text);
+      FServiceUsuario.mtPesquisa.FieldByName('status').AsInteger         := 0;
+      FServiceUsuario.mtPesquisa.FieldByName('email').AsString           := FServiceUsuarioAux.mtPesquisa.FieldByName('email').AsString;
+      FServiceUsuario.mtPesquisa.FieldByName('id').AsString              := FServiceUsuarioAux.mtPesquisa.FieldByName('id').AsString;
+      FServiceUsuario.prc_Gravar(1); //verbo PUT
+
+   finally
+      FreeAndNil (FServiceUsuario);
+
+   end;
+   {$endregion'}
+end;
+
+procedure TeasyPoupeiSenha.prc_TerminateSenha(Sender: TObject);
+begin
+   TLoading.Hide;
+
+  // Se deu erro na thread
+   if Assigned(TThread(Sender).FatalException) then
+   begin
+      showmessage(Exception(TThread(sender).FatalException).Message);
+      exit;
+   end;
+
+   close;
+
+end;
+
+end.

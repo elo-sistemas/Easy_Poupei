@@ -1,0 +1,42 @@
+program Poupei;
+
+{$APPTYPE CONSOLE}
+
+{$R *.res}
+
+uses
+  FireDAC.Phys,
+  System.SysUtils,
+  System.Types,
+  System.UITypes,
+  System.Classes,
+  System.Variants,
+  FMX.Types,
+  FMX.Controls,
+  FMX.Forms,
+  FMX.Graphics,
+  FMX.Dialogs,
+  DataSet.Serialize.Config,
+  Horse,
+  Horse.CORS,
+  Horse.HandleException,
+  Horse.Jhonson,
+  Horse.OctetStream,
+  DAO.Connection in '..\..\..\comun\units\DAO.Connection.pas',
+  easy.model.usuario in '..\src\usuario\model\easy.model.usuario.pas',
+  easy.interfaces.Iusuario in '..\src\usuario\interface\easy.interfaces.Iusuario.pas',
+  easy.dao.usuario in '..\src\usuario\dao\easy.dao.usuario.pas',
+  Controllers.JWT in '..\..\..\comun\units\Controllers.JWT.pas',
+  easy.controller.usuario in '..\src\usuario\controller\easy.controller.usuario.pas';
+
+begin
+  THorse.Use(Jhonson());
+  THorse.Use(CORS);
+
+  TDataSetSerializeConfig.GetInstance.CaseNameDefinition := cndLower;
+  TDataSetSerializeConfig.GetInstance.Import.DecimalSeparator := '.';
+
+  easy.controller.usuario.RegistrarRotas;
+
+  THorse.Listen(3001);
+end.

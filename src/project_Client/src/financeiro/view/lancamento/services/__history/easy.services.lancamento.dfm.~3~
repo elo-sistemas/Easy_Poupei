@@ -1,0 +1,118 @@
+inherited easyServicesLancamento: TeasyServicesLancamento
+  Height = 165
+  Width = 399
+  inherited mtCadastro: TFDMemTable
+    object mtCadastroid: TLargeintField
+      FieldName = 'id'
+      Origin = 'id'
+      ProviderFlags = [pfInUpdate, pfInWhere, pfInKey]
+    end
+    object mtCadastroid_usuario: TLargeintField
+      FieldName = 'id_usuario'
+      Origin = 'id_usuario'
+    end
+    object mtCadastroid_categoria: TLargeintField
+      FieldName = 'id_categoria'
+      Origin = 'id_categoria'
+    end
+    object mtCadastrodescricao: TWideStringField
+      FieldName = 'descricao'
+      Origin = 'descricao'
+      Size = 100
+    end
+    object mtCadastrovalor: TBCDField
+      FieldName = 'valor'
+      Origin = 'valor'
+      Precision = 13
+    end
+    object mtCadastrotipo: TLargeintField
+      FieldName = 'tipo'
+      Origin = 'tipo'
+    end
+    object mtCadastrodata_lancamento: TDateField
+      FieldName = 'data_lancamento'
+      Origin = 'data_lancamento'
+    end
+  end
+  inherited mtPesquisa: TFDMemTable
+    object mtPesquisaid: TLargeintField
+      FieldName = 'id'
+      Origin = 'id'
+      ProviderFlags = [pfInUpdate, pfInWhere, pfInKey]
+    end
+    object mtPesquisaid_usuario: TLargeintField
+      FieldName = 'id_usuario'
+      Origin = 'id_usuario'
+    end
+    object mtPesquisaid_categoria: TLargeintField
+      FieldName = 'id_categoria'
+      Origin = 'id_categoria'
+    end
+    object mtPesquisadescricao: TWideStringField
+      FieldName = 'descricao'
+      Origin = 'descricao'
+      Size = 100
+    end
+    object mtPesquisavalor: TBCDField
+      FieldName = 'valor'
+      Origin = 'valor'
+      Precision = 13
+    end
+    object mtPesquisatipo: TLargeintField
+      FieldName = 'tipo'
+      Origin = 'tipo'
+    end
+    object mtPesquisadata_lancamento: TDateField
+      FieldName = 'data_lancamento'
+      Origin = 'data_lancamento'
+    end
+    object mtPesquisacategoria: TWideStringField
+      AutoGenerateValue = arDefault
+      FieldName = 'categoria'
+      Origin = 'categoria'
+      Size = 100
+    end
+  end
+  object mtAux: TFDMemTable
+    FetchOptions.AssignedValues = [evMode]
+    FetchOptions.Mode = fmAll
+    ResourceOptions.AssignedValues = [rvSilentMode]
+    ResourceOptions.SilentMode = True
+    UpdateOptions.AssignedValues = [uvCheckRequired, uvAutoCommitUpdates]
+    UpdateOptions.CheckRequired = False
+    UpdateOptions.AutoCommitUpdates = True
+    Left = 240
+    Top = 56
+    object LargeintField1: TLargeintField
+      FieldName = 'id'
+      Origin = 'id'
+      ProviderFlags = [pfInUpdate, pfInWhere, pfInKey]
+    end
+    object LargeintField2: TLargeintField
+      FieldName = 'id_usuario'
+      Origin = 'id_usuario'
+    end
+    object LargeintField3: TLargeintField
+      FieldName = 'id_categoria'
+      Origin = 'id_categoria'
+    end
+    object WideStringField1: TWideStringField
+      FieldName = 'descricao'
+      Origin = 'descricao'
+      Size = 100
+    end
+    object BCDField1: TBCDField
+      FieldName = 'valor'
+      Origin = 'valor'
+      Precision = 13
+    end
+    object LargeintField4: TLargeintField
+      FieldName = 'tipo'
+      Origin = 'tipo'
+    end
+    object DateField1: TDateField
+      FieldName = 'data_lancamento'
+      Origin = 'data_lancamento'
+    end
+  end
+end

@@ -1,0 +1,46 @@
+unit easy.controller.categoria;
+
+interface
+
+procedure Registry;
+
+implementation
+
+uses
+  Horse,
+  easy.providers.categoria,
+  DataSet.Serialize,
+  Data.DB,
+  System.Classes,
+  System.JSON;
+
+
+procedure CadastrarCategoria(Req: THorseRequest; Res: THorseResponse; Next: TProc);
+var
+   LUsuario: TJSONObject;
+   LService: TeasyProvidersCategoria;
+begin
+   {$region 'CadastrarUsuario'}
+   LService := TeasyProvidersCategoria.Create;
+   try
+      LUsuario := Req.Body<TJSONObject>;
+      if LService.Append(LUsuario) then
+         Res.Send(LService.qryCadastro.ToJSONObject()).Status(THTTPStatus.Created);
+   finally
+      LService.Free;
+
+   end;
+   {$endregion}
+
+end;
+
+procedure Registry;
+begin
+   THorse.Post('/categorias/post', CadastrarCategoria);
+ //  THorse.Put('/usuarios/put/:id', AlterarUsuario);
+  // THorse.Get('/usuarios/get/', ListarUsuarios);
+   //THorse.Get('/usuarios/get/:id', ListarUsuarioID);
+
+end;
+
+end.

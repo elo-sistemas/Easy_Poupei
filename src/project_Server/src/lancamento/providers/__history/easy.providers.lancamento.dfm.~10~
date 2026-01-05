@@ -1,0 +1,134 @@
+inherited easyProvidersLancamento: TeasyProvidersLancamento
+  inherited FDConnection: TFDConnection
+    Params.Strings = (
+      'Port='
+      'Server='
+      'DriverID=PG')
+  end
+  inherited qryPesquisa: TFDQuery
+    SQL.Strings = (
+      'SELECT'
+      '    el.id,'
+      '    el.id_usuario,'
+      '    el.id_categoria,'
+      '    el.descricao,'
+      '    el.valor,'
+      '    el.tipo,'
+      '    el.data_lancamento,'
+      '    ec.descricao as categoria'
+      'FROM'
+      
+        '    easy_lancamento el inner join easy_categoria ec on ec.id = e' +
+        'l.id_categoria'
+      'WHERE'
+      '    el.id_usuario =:id_usuario')
+    ParamData = <
+      item
+        Name = 'ID_USUARIO'
+        ParamType = ptInput
+      end>
+    object qryPesquisaid: TLargeintField
+      FieldName = 'id'
+      Origin = 'id'
+      ProviderFlags = [pfInUpdate, pfInWhere, pfInKey]
+    end
+    object qryPesquisaid_usuario: TLargeintField
+      FieldName = 'id_usuario'
+      Origin = 'id_usuario'
+    end
+    object qryPesquisaid_categoria: TLargeintField
+      FieldName = 'id_categoria'
+      Origin = 'id_categoria'
+    end
+    object qryPesquisadescricao: TWideStringField
+      FieldName = 'descricao'
+      Origin = 'descricao'
+      Size = 100
+    end
+    object qryPesquisavalor: TBCDField
+      FieldName = 'valor'
+      Origin = 'valor'
+      Precision = 13
+    end
+    object qryPesquisatipo: TLargeintField
+      FieldName = 'tipo'
+      Origin = 'tipo'
+    end
+    object qryPesquisadata_lancamento: TDateField
+      FieldName = 'data_lancamento'
+      Origin = 'data_lancamento'
+    end
+    object qryPesquisacategoria: TWideStringField
+      AutoGenerateValue = arDefault
+      FieldName = 'categoria'
+      Origin = 'categoria'
+      Size = 100
+    end
+  end
+  inherited qryRecordCount: TFDQuery
+    SQL.Strings = (
+      'SELECT'
+      '    COUNT(el.id) AS count'
+      'FROM'
+      
+        '    easy_lancamento el inner join easy_categoria ec on ec.id = e' +
+        'l.id_categoria'
+      'WHERE'
+      '    el.id_usuario =:id_usuario')
+    ParamData = <
+      item
+        Name = 'ID_USUARIO'
+        ParamType = ptInput
+      end>
+    object qryRecordCountcount: TLargeintField
+      AutoGenerateValue = arDefault
+      FieldName = 'count'
+      Origin = 'count'
+      ReadOnly = True
+    end
+  end
+  inherited qryCadastro: TFDQuery
+    SQL.Strings = (
+      'SELECT'
+      '    id,'
+      '    id_usuario,'
+      '    id_categoria,'
+      '    descricao,'
+      '    valor,'
+      '    tipo,'
+      '    data_lancamento'
+      'FROM'
+      '    easy_lancamento')
+    object qryCadastroid: TLargeintField
+      FieldName = 'id'
+      Origin = 'id'
+      ProviderFlags = [pfInUpdate, pfInWhere, pfInKey]
+    end
+    object qryCadastroid_usuario: TLargeintField
+      FieldName = 'id_usuario'
+      Origin = 'id_usuario'
+    end
+    object qryCadastroid_categoria: TLargeintField
+      FieldName = 'id_categoria'
+      Origin = 'id_categoria'
+    end
+    object qryCadastrodescricao: TWideStringField
+      FieldName = 'descricao'
+      Origin = 'descricao'
+      Size = 100
+    end
+    object qryCadastrovalor: TBCDField
+      FieldName = 'valor'
+      Origin = 'valor'
+      Precision = 13
+    end
+    object qryCadastrotipo: TLargeintField
+      FieldName = 'tipo'
+      Origin = 'tipo'
+    end
+    object qryCadastrodata_lancamento: TDateField
+      FieldName = 'data_lancamento'
+      Origin = 'data_lancamento'
+    end
+  end
+end

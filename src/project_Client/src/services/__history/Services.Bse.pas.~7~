@@ -1,0 +1,36 @@
+unit Services.Bse;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, RestRequest4D;
+
+type
+  TServiceBase = class(TDataModule)
+    procedure DataModuleCreate(Sender: TObject);
+    procedure DataModuleDestroy(Sender: TObject);
+  private
+    FRequest: IRequest;
+    { Private declarations }
+  public
+    { Public declarations }
+    property Request: IRequest read FRequest write FRequest;
+  end;
+
+implementation
+
+{%CLASSGROUP 'FMX.Controls.TControl'}
+
+{$R *.dfm}
+
+procedure TServiceBase.DataModuleCreate(Sender: TObject);
+begin
+  FRequest := TRequest.New;
+end;
+
+procedure TServiceBase.DataModuleDestroy(Sender: TObject);
+begin
+  FRequest := nill
+end;
+
+end.

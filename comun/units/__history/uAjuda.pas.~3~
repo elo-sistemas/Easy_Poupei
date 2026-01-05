@@ -1,0 +1,73 @@
+unit uAjuda;
+
+interface
+
+uses
+   System.Classes,
+   System.SysUtils,
+   System.JSON;
+
+type
+   IAppService = interface
+      ['{E768D8A2-8B48-450D-8B80-167DEB197DD1}']
+        function Download(aFileName, aName: String; var aFaile: TMemoryStream): String;
+        function Path(aName: String): String;
+   end;
+
+   TAppService = class(TInterfacedObject, IAppService)
+
+      private
+        { private declarations }
+        function GetDir(aName: String): String;
+
+      public
+        { public declarations }
+
+        constructor Create;
+        destructor Destroy; override;
+        class function New: IAppService;
+
+        function Download(aFileName, aName: String; var aFaile: TMemoryStream): String;
+        function Path(aName: String): String;
+
+   end;
+
+
+implementation
+
+{ TAppService }
+
+constructor TAppService.Create;
+begin
+//
+end;
+
+destructor TAppService.Destroy;
+begin
+
+  inherited;
+end;
+
+function TAppService.Download(aFileName, aName: String;
+  var aFaile: TMemoryStream): String;
+begin
+
+end;
+
+function TAppService.GetDir(aName: String): String;
+begin
+
+end;
+
+class function TAppService.New: IAppService;
+begin
+   Result := Self.Create;
+
+end;
+
+function TAppService.Path(aName: String): String;
+begin
+
+end;
+
+end.

@@ -1,0 +1,60 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{743E13D6-5DAE-4584-B0B6-63C73170563F}</ProjectGuid>
+    </PropertyGroup>
+    <ItemGroup>
+        <Projects Include="project_Client\projeto\poupei.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="project_Server\projeto\poupeiServer.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="project_Server\src\auth\projeto\Auth.dproj">
+            <Dependencies/>
+        </Projects>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Default.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Default.Personality/>
+        </BorlandProject>
+    </ProjectExtensions>
+    <Target Name="poupei">
+        <MSBuild Projects="project_Client\projeto\poupei.dproj"/>
+    </Target>
+    <Target Name="poupei:Clean">
+        <MSBuild Projects="project_Client\projeto\poupei.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="poupei:Make">
+        <MSBuild Projects="project_Client\projeto\poupei.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="poupeiServer">
+        <MSBuild Projects="project_Server\projeto\poupeiServer.dproj"/>
+    </Target>
+    <Target Name="poupeiServer:Clean">
+        <MSBuild Projects="project_Server\projeto\poupeiServer.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="poupeiServer:Make">
+        <MSBuild Projects="project_Server\projeto\poupeiServer.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Auth">
+        <MSBuild Projects="project_Server\src\auth\projeto\Auth.dproj"/>
+    </Target>
+    <Target Name="Auth:Clean">
+        <MSBuild Projects="project_Server\src\auth\projeto\Auth.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="Auth:Make">
+        <MSBuild Projects="project_Server\src\auth\projeto\Auth.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Build">
+        <CallTarget Targets="poupei;poupeiServer;Auth"/>
+    </Target>
+    <Target Name="Clean">
+        <CallTarget Targets="poupei:Clean;poupeiServer:Clean;Auth:Clean"/>
+    </Target>
+    <Target Name="Make">
+        <CallTarget Targets="poupei:Make;poupeiServer:Make;Auth:Make"/>
+    </Target>
+    <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
+</Project>

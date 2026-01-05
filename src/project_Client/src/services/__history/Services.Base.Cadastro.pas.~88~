@@ -1,0 +1,117 @@
+unit Services.Base.Cadastro;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, Services.Base, FireDAC.Stan.Intf,
+  FireDAC.Stan.Option, FireDAC.Stan.Param, FireDAC.Stan.Error, FireDAC.DatS,
+  FireDAC.Phys.Intf, FireDAC.DApt.Intf, Data.DB, FireDAC.Comp.DataSet,
+  FireDAC.Comp.Client, Providers.Session, FireDAC.Phys.MSSQLDef, FireDAC.Phys,
+  FireDAC.Phys.ODBCBase, FireDAC.Phys.MSSQL, Redis.Client, Redis.Commons,
+  Redis.NetLib.INDY, Data.Bind.Components, Data.Bind.ObjectScope, REST.Client;
+
+type
+  TServiceBaseCadastro = class(TServiceBase)
+    mtPesquisa: TFDMemTable;
+    mtCadastro: TFDMemTable;
+    procedure DataModuleCreate(Sender: TObject);
+  private
+    FPageLimit: Integer;
+    FRecords: Integer;
+    FPages: Integer;
+    FPage: Integer;
+    FRedis: IRedisClient;
+
+    { Private declarations }
+  public
+    { Public declarations }
+    property Records: Integer read FRecords write FRecords;
+    property PageLimit: Integer read FPageLimit write FPageLimit;
+    property Page: Integer read FPage write FPage;
+    property Pages: Integer read FPages write FPages;
+
+    procedure ListarRegistro; virtual;
+    procedure Gravar(AControle: Integer); virtual;
+  end;
+
+implementation
+
+uses
+  RESTRequest4D,
+  DataSet.Serialize,
+  System.JSON;
+
+{%CLASSGROUP 'FMX.Controls.TControl'}
+
+{$R *.dfm}
+
+{ TServiceBaseCadastro }
+
+procedure TServiceBaseCadastro.DataModuleCreate(Sender: TObject);
+begin
+  inherited;
+  FRecords   := 0;
+  FPageLimit := 50;
+  FPage      := 1;
+  FPages     := 1;
+  FRedis     := NewRedisClient;
+
+end;
+
+procedure TServiceBaseCadastro.Gravar(AControle: Integer);
+var
+  LResponse: IResponse;
+begin
+  Request
+    .Token('bearer ' + TSession.GetInstance.Token.Access)
+    .ClearBody
+    .AddBody(mtCadastro.ToJSONObject);
+  if (AControle = 1) then
+    LResponse := Request.ResourceSuffix(mtCadastro.FieldByName('id').AsString).Put
+  else
+    LResponse := Request.ResourceSuffix(EmptyStr).Post;
+  if not (LResponse.StatusCode in [201, 204]) then
+    raise Exception.Create(LResponse.Content);
+end;
+
+procedure TServiceBaseCadastro.ListarRegistro;
+var
+  LResponse: IResponse;
+begin
+
+  if (FRedis.EXISTS('TAG_COURSE')) then
+    Request.addpa .Params.addHeader('If-None-Match', FRedis.GET('TAG_COURSE'));
+
+   try
+
+   except
+
+   end;
+
+
+  mtPesquisa.DisableControls;
+  try
+    LResponse := Request
+      .Token('bearer ' + TSession.GetInstance.Token.Access)
+      .ResourceSuffix(EmptyStr)
+      .AddParam('limit', FPageLimit.ToString)
+      .AddParam('offset', (Pred(FPage) * FPageLimit).ToString)
+      .BaseURL('http://localhost:9000')
+      .Resource('alertas')
+      .Get;
+
+    if (LResponse.StatusCode <> 200) then
+      raise Exception.Create(LResponse.Content);
+
+    if (mtPesquisa.Active) then
+      mtPesquisa.EmptyDataSet;
+
+    mtPesquisa.LoadFromJSON(LResponse.JSONValue.GetValue<TJSONArray>('data'), False);
+    FRecords := LResponse.JSONValue.GetValue<Integer>('records');
+  finally
+    mtPesquisa.EnableControls;
+  end;
+
+end;
+
+end.

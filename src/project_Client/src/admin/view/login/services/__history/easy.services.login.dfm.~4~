@@ -1,0 +1,102 @@
+inherited easyServicesLogin: TeasyServicesLogin
+  Height = 201
+  Width = 399
+  inherited mtCadastro: TFDMemTable
+    Left = 152
+    Top = 112
+    object mtCadastroid: TLargeintField
+      FieldName = 'id'
+      Origin = 'id'
+      ProviderFlags = [pfInUpdate, pfInWhere, pfInKey]
+    end
+    object mtCadastronome: TWideStringField
+      FieldName = 'nome'
+      Origin = 'nome'
+      Size = 60
+    end
+    object mtCadastrologin: TWideStringField
+      FieldName = 'login'
+      Origin = '"login"'
+      Size = 30
+    end
+    object mtCadastrosenha: TWideStringField
+      FieldName = 'senha'
+      Origin = 'senha'
+      Required = True
+      Size = 256
+    end
+    object mtCadastroconfirmar_senha: TWideStringField
+      FieldName = 'confirmar_senha'
+      Origin = 'confirmar_senha'
+      Size = 256
+    end
+    object mtCadastroemail: TWideStringField
+      FieldName = 'email'
+      Origin = 'email'
+      Size = 100
+    end
+    object mtCadastrostatus: TSmallintField
+      FieldName = 'status'
+      Origin = 'status'
+    end
+  end
+  inherited mtPesquisa: TFDMemTable
+    Left = 64
+    Top = 112
+    object mtPesquisaid: TLargeintField
+      FieldName = 'id'
+      Origin = 'id'
+      ProviderFlags = [pfInUpdate, pfInWhere, pfInKey]
+    end
+    object mtPesquisanome: TWideStringField
+      FieldName = 'nome'
+      Origin = 'nome'
+      Size = 60
+    end
+    object mtPesquisalogin: TWideStringField
+      FieldName = 'login'
+      Origin = '"login"'
+      Size = 30
+    end
+    object mtPesquisastatus: TSmallintField
+      FieldName = 'status'
+      Origin = 'status'
+    end
+    object mtPesquisaemail: TWideStringField
+      FieldName = 'email'
+      Origin = 'email'
+      Size = 100
+    end
+    object mtPesquisadata_cadastro: TDateField
+      FieldName = 'data_cadastro'
+      Origin = 'data_cadastro'
+    end
+    object mtPesquisadata_cancelamento: TDateField
+      FieldName = 'data_cancelamento'
+      Origin = 'data_cancelamento'
+    end
+  end
+  object RESTClient: TRESTClient
+    Authenticator = HTTPBasicAuthenticator1
+    BaseURL = 'http://141.11.128.7:3001'
+    Params = <>
+    SynchronizedEvents = False
+    Left = 40
+    Top = 16
+  end
+  object HTTPBasicAuthenticator1: THTTPBasicAuthenticator
+    Username = 'testserver'
+    Password = 'testserver'
+    Left = 183
+    Top = 16
+  end
+  object ReqHorse: TRESTRequest
+    AssignedValues = [rvConnectTimeout, rvReadTimeout]
+    Client = RESTClient
+    Params = <>
+    Resource = 'getfile'
+    SynchronizedEvents = False
+    Left = 272
+    Top = 128
+  end
+end
